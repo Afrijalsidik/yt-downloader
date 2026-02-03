@@ -1,0 +1,176 @@
+https://youtu.be/heVmPaJYUQ4?si=H2LZ42docjQ4r9le
+
+📄 PROJECT BRIEF
+Desktop YouTube Clip Downloader
+(Electron + Node.js + yt-dlp + FFmpeg)
+________________________________________
+1. Latar Belakang
+Banyak tool online YouTube downloader:
+•	hanya bisa download full video
+•	penuh iklan
+•	tidak efisien untuk kliping podcast / konten pendek
+Project ini dibuat sebagai tool desktop lokal untuk penggunaan pribadi, dengan fokus utama:
+•	download bagian tertentu dari video YouTube
+•	tanpa iklan
+•	cepat
+•	stabil
+•	fleksibel untuk workflow kliping
+________________________________________
+2. Tujuan Project
+Membangun aplikasi desktop lokal yang memungkinkan pengguna:
+•	mengunduh video YouTube
+•	menentukan durasi spesifik (start – end)
+•	memilih format output MP4 atau MP3
+•	memproses video tanpa upload ke server
+________________________________________
+3. Ruang Lingkup (Scope)
+Termasuk
+•	Aplikasi desktop (Windows fokus awal)
+•	Download video/audio YouTube
+•	Pemotongan durasi menggunakan FFmpeg
+•	Penyimpanan hasil ke lokal
+Tidak Termasuk (untuk fase awal)
+•	Monetisasi
+•	Login / akun
+•	Distribusi publik skala besar
+•	Cloud processing
+________________________________________
+4. Teknologi yang Digunakan
+Core Stack
+Komponen	Teknologi
+Desktop Framework	Electron
+Runtime	Node.js
+Downloader Engine	yt-dlp
+Media Processor	FFmpeg
+UI	HTML, CSS, JavaScript
+________________________________________
+5. Arsitektur Sistem
+User Interface (Renderer Process)
+│
+│ IPC (preload.js)
+↓
+Main Process (Node.js)
+│
+│ child_process.exec
+↓
+yt-dlp → FFmpeg
+│
+↓
+Output File (Local Storage)
+________________________________________
+6. Struktur Project
+yt-clipper/
+│
+├─ package.json
+├─ main.js
+├─ preload.js
+│
+├─ /renderer
+│   ├─ index.html
+│   ├─ style.css
+│   └─ renderer.js
+│
+├─ /bin
+│   ├─ yt-dlp.exe
+│   └─ ffmpeg.exe
+│
+├─ /temp
+└─ /output
+________________________________________
+7. Fitur Utama
+7.1 Input
+•	URL YouTube
+•	Start time (format HH:MM:SS)
+•	End time (format HH:MM:SS)
+•	Format output:
+o	MP4 (video)
+o	MP3 (audio)
+________________________________________
+7.2 Proses
+1.	Ambil metadata video
+2.	Download stream terbaik (yt-dlp)
+3.	Potong durasi (FFmpeg)
+4.	Simpan file hasil ke folder output
+________________________________________
+7.3 Output
+•	File MP4 atau MP3
+•	Nama file otomatis berdasarkan judul video
+•	Lokasi output dapat dibuka langsung
+________________________________________
+8. Alur Kerja Aplikasi
+1.	User membuka aplikasi
+2.	User memasukkan URL video
+3.	User menentukan durasi klip
+4.	User memilih format
+5.	User menekan tombol “Download Clip”
+6.	Aplikasi memproses video
+7.	File tersedia di folder output
+________________________________________
+9. Detail Teknis Proses
+Download Video
+•	Menggunakan yt-dlp
+•	Format default: best quality
+•	Output sementara disimpan di folder /temp
+Pemotongan Video
+•	Menggunakan FFmpeg
+•	Mode default: fast copy (-c copy)
+•	Mode fallback: re-encode jika error
+________________________________________
+10. Error Handling
+Error yang Ditangani
+•	URL tidak valid
+•	Video private / deleted
+•	Region locked
+•	Live stream
+•	Gagal proses FFmpeg
+Pendekatan
+•	Pesan error ditampilkan dalam bahasa sederhana
+•	Log teknis disimpan internal (opsional)
+________________________________________
+11. User Experience (UX)
+•	Tombol disable saat proses berjalan
+•	Progress bar sederhana
+•	Status proses (Downloading / Cutting / Done)
+•	Auto-open folder output setelah selesai
+________________________________________
+12. Keamanan
+•	Menggunakan preload.js untuk IPC
+•	Renderer tidak memiliki akses langsung ke Node
+•	Binary lokal (yt-dlp, ffmpeg) disertakan secara internal
+________________________________________
+13. Tantangan Teknis
+Tantangan	Solusi
+Sinkron audio-video	Mode re-encode
+Ukuran aplikasi besar	Acceptable untuk desktop
+Update yt-dlp	Manual update / auto-check
+Antivirus false positive	Struktur file jelas, tidak obfuscate
+________________________________________
+14. Target Platform
+•	Windows 10 / 11
+•	Dukungan Mac & Linux (opsional fase lanjut)
+________________________________________
+15. Roadmap Sederhana
+Fase 1 (MVP)
+•	UI sederhana
+•	Download + clip
+•	MP3 / MP4
+Fase 2
+•	Metadata preview
+•	Preset durasi
+•	Batch clip
+Fase 3
+•	Timeline visual
+•	Auto update engine
+________________________________________
+16. Legal & Disclaimer
+•	Aplikasi digunakan untuk keperluan pribadi
+•	Tidak terafiliasi dengan YouTube
+•	Penggunaan mengikuti prinsip fair use
+________________________________________
+17. Kesimpulan
+Project ini:
+•	realistis
+•	berguna langsung
+•	sesuai dengan workflow kamu
+Electron + yt-dlp + FFmpeg adalah kombinasi matang untuk tool kliping lokal.
+

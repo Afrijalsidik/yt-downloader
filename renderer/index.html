@@ -1,92 +1,192 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>YT Clipp</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        padding: 20px;
-      }
-      input {
-        margin: 5px 0;
-        padding: 5px;
-        width: 120px;
-      }
-      button {
-        padding: 6px 12px;
-        margin-top: 10px;
-        cursor: pointer;
-      }
-    </style>
-  </head>
-  <body>
-    <h2>STEP 6 — Download</h2>
-    <button onclick="download()">Download Video</button>
-
-    <hr />
-
-    <h2>STEP 8 — Clip Video</h2>
-
-    <div>
-      <label>Start Time (HH:MM:SS)</label><br />
-      <input id="start" type="text" placeholder="00:04:00" />
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Clip Downloader</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Preparing download...</p>
     </div>
 
-    <div>
-      <label>End Time (HH:MM:SS)</label><br />
-      <input id="end" type="text" placeholder="00:05:00" />
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 12L28 20L16 28V12Z" fill="white"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#FF0000"/>
+                            <stop offset="100%" stop-color="#CC0000"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1>YT Clip Downloader</h1>
+            <p class="subtitle">Download YouTube videos or clips with ease</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card main-card">
+            <!-- URL Input -->
+            <div class="form-section">
+                <label class="form-label">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm3.5 11.5l-3.5-2-3.5 2V4h7v7.5z"/>
+                    </svg>
+                    YouTube URL
+                </label>
+                <input type="text" id="urlInput" class="input-field" placeholder="https://youtube.com/watch?v=..." />
+            </div>
+
+            <!-- Mode Selection -->
+            <div class="form-section">
+                <label class="form-label">Download Mode</label>
+                <div class="mode-selector">
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="full" checked>
+                        <span class="mode-card">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H9.5v-2H11v2zm0-4H9.5V7H11v6zm4 4h-1.5v-2H15v2zm0-4h-1.5V7H15v6z"/>
+                            </svg>
+                            <div>
+                                <strong>Full Video</strong>
+                                <small>Download entire video</small>
+                            </div>
+                        </span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="clip">
+                        <span class="mode-card">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 4l2 3h-3l-2-3h-2l2 3h-3l-2-3H8l2 3H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>
+                            </svg>
+                            <div>
+                                <strong>Direct Clip</strong>
+                                <small>Download specific segment</small>
+                            </div>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Format & Resolution -->
+            <div class="form-row">
+                <div class="form-section">
+                    <label class="form-label">Format</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="format" value="mp4" checked>
+                            <span>MP4 (Video)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="format" value="mp3">
+                            <span>MP3 (Audio)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section" id="resContainer">
+                    <label class="form-label">Resolution</label>
+                    <select id="resolutionSelect" class="select-field">
+                        <option value="1080" selected>1080p (FHD)</option>
+                        <option value="720">720p (HD)</option>
+                        <option value="480">480p</option>
+                        <option value="360">360p</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Time Selection (for clips) -->
+            <div id="timeSection" class="form-section" style="display:none;">
+                <label class="form-label">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 0C3.6 0 0 3.6 0 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8zm0 14c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6z"/>
+                        <path d="M8 4v4.4l3.2 1.9-.8 1.3L7 9V4h1z"/>
+                    </svg>
+                    Duration
+                </label>
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label class="time-label">Start Time</label>
+                        <div class="time-picker">
+                            <input type="number" id="startHour" min="0" max="23" value="0" placeholder="HH">
+                            <span>:</span>
+                            <input type="number" id="startMin" min="0" max="59" value="0" placeholder="MM">
+                            <span>:</span>
+                            <input type="number" id="startSec" min="0" max="59" value="0" placeholder="SS">
+                        </div>
+                    </div>
+                    <div class="time-separator">→</div>
+                    <div class="time-group">
+                        <label class="time-label">End Time</label>
+                        <div class="time-picker">
+                            <input type="number" id="endHour" min="0" max="23" value="0" placeholder="HH">
+                            <span>:</span>
+                            <input type="number" id="endMin" min="0" max="59" value="0" placeholder="MM">
+                            <span>:</span>
+                            <input type="number" id="endSec" min="0" max="59" value="0" placeholder="SS">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Button -->
+            <button id="btnAction" class="btn-primary">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm0 15l-5-5h3V6h4v4h3l-5 5z"/>
+                </svg>
+                Download Full Video
+            </button>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="card progress-card">
+            <div class="progress-header">
+                <span class="progress-label">Progress</span>
+                <span id="progressPercent" class="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <div id="logBox" class="log-box">Ready to download...</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <button id="btnOpenFolder" class="btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M14 4h-4l-2-2H2C.9 2 0 2.9 0 4v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/>
+                </svg>
+                Open Output Folder
+            </button>
+        </div>
     </div>
 
-    <button onclick="clip()">Clip Video</button>
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon success">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                    <circle cx="30" cy="30" r="28" stroke="#10B981" stroke-width="4"/>
+                    <path d="M17 30l8 8 18-18" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h2 id="modalTitle">Download Complete!</h2>
+            <p id="modalMessage">Your file has been saved successfully.</p>
+            <div class="modal-actions">
+                <button id="btnOpenFolderModal" class="btn-primary">Open Folder</button>
+                <button id="btnCloseModal" class="btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
 
-    <script>
-      function isValidTimeFormat(time) {
-        // HH:MM:SS (00–99:00–59:00–59)
-        const regex = /^([0-9]{2}):([0-5][0-9]):([0-5][0-9])$/;
-        return regex.test(time);
-      }
-
-      function timeToSeconds(time) {
-        const [h, m, s] = time.split(":").map(Number);
-        return h * 3600 + m * 60 + s;
-      }
-
-      async function download() {
-        const url = prompt("Masukkan URL YouTube");
-        if (!url) return;
-        alert(await window.api.download(url));
-      }
-
-      async function clip() {
-        const start = document.getElementById("start").value.trim();
-        const end = document.getElementById("end").value.trim();
-
-        // 1. Kosong
-        if (!start || !end) {
-          alert("Start dan End time wajib diisi");
-          return;
-        }
-
-        // 2. Format
-        if (!isValidTimeFormat(start) || !isValidTimeFormat(end)) {
-          alert("Format waktu harus HH:MM:SS (contoh 00:04:00)");
-          return;
-        }
-
-        // 3. Urutan
-        if (timeToSeconds(end) <= timeToSeconds(start)) {
-          alert("End time harus lebih besar dari Start time");
-          return;
-        }
-
-        try {
-          const res = await window.api.clipVideo(start, end);
-          alert(res);
-        } catch (err) {
-          alert(err);
-        }
-      }
-    </script>
-  </body>
+    <script src="renderer.js"></script>
+</body>
 </html>
